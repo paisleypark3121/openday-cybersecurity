@@ -2,6 +2,10 @@
 
 **Demo di 4–5 minuti · Due studenti · Cisco Packet Tracer**
 
+**[Scaricate direttamente `01-Caso.pkt`](https://raw.githubusercontent.com/paisleypark3121/openday-cybersecurity/main/01-Caso.pkt).** Se siete nella pagina del file su GitHub, usate **Download raw file**. Salvando la pagina con **Salva con nome** del browser, scaricate una pagina HTML che Packet Tracer rifiuta. Se il file scaricato direttamente dà ancora errore, usate la [procedura di ricostruzione](#ricostruite-il-caso-01-in-packet-tracer).
+
+Per mostrare anche la connessione vera e propria, passate al [Caso 02 — Wi-Fi ospiti e rete via cavo](02-Wi-Fi-ospiti.md).
+
 Durante l’open day, un visitatore segnala che dal PC degli ospiti si apre una pagina riservata al laboratorio. Gli studenti verificano la segnalazione, individuano dove applicare il filtro e inseriscono la regola dal vivo.
 
 **Studente 1** presenta il caso e spiega al pubblico che cosa si vede. **Studente 2** usa Packet Tracer, inserisce i comandi e ripete le prove.
@@ -20,7 +24,7 @@ Indicate il percorso rosso. «Il PC degli ospiti, passando dal router, riesce ad
 
 ## Prima della demo
 
-Scaricate e aprite [01-Caso.pkt](01-Caso.pkt) in modalità **Realtime** e mostrate la topologia. Il router collega tre reti. Il PC Ospite entra dalla porta `GigabitEthernet0/0`, il PC Laboratorio da `GigabitEthernet0/1` e il server è collegato a `GigabitEthernet0/2`. Per tutte le prove usate lo stesso indirizzo, `http://192.168.30.10/`.
+Aprite il Caso 01 in modalità **Realtime** e mostrate la topologia. In questo primo caso il PC Ospite rappresenta la rete degli ospiti ed è collegato via cavo. Il router collega tre reti. Il PC Ospite entra dalla porta `GigabitEthernet0/0`, il PC Laboratorio da `GigabitEthernet0/1` e il server è collegato a `GigabitEthernet0/2`. Per tutte le prove usate lo stesso indirizzo, `http://192.168.30.10/`.
 
 ## 1. Mostrate il problema
 
@@ -61,3 +65,35 @@ Chiudete e riaprite la finestra del browser del **PC Ospite**, poi digitate nuov
 Chiudete il progetto scegliendo **No** quando Packet Tracer chiede se salvare le modifiche, poi riaprite `01-Caso.pkt`. Fate una prova generale sul PC dello stand seguendo il percorso completo, dall’accesso iniziale al controllo da entrambi i PC.
 
 [Guida Cisco alle liste di controllo degli accessi](https://www.cisco.com/c/en/us/support/docs/security/ios-firewall/23602-confaccesslists.html) · [Guida Cisco alla modalità Simulation](https://tutorials.ptnetacad.net/help/default/mode_simulation.htm)
+
+## Ricostruite il Caso 01 in Packet Tracer
+
+In **File → New**, inserite un router **2911**, due **PC-PT** e un **Server-PT**. Collegate `FastEthernet0` di ciascun dispositivo al router usando **Automatically Choose Connection Type**. In **Desktop → IP Configuration** impostate i valori della tabella con maschera `255.255.255.0`.
+
+| Dispositivo | Porta del router | Indirizzo | Gateway |
+| --- | --- | --- | --- |
+| PC Ospite | `GigabitEthernet0/0` | `192.168.10.10` | `192.168.10.1` |
+| PC Laboratorio | `GigabitEthernet0/1` | `192.168.20.10` | `192.168.20.1` |
+| Server Interno | `GigabitEthernet0/2` | `192.168.30.10` | `192.168.30.1` |
+
+Sul router aprite **CLI**, rispondete `no` se compare la configurazione iniziale e inserite i comandi dal prompt `Router>`.
+
+```text
+enable
+configure terminal
+hostname R-OPENDAY
+interface GigabitEthernet0/0
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+exit
+interface GigabitEthernet0/1
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+exit
+interface GigabitEthernet0/2
+ ip address 192.168.30.1 255.255.255.0
+ no shutdown
+end
+```
+
+Sul server, in **Services → HTTP**, attivate **HTTP** e sostituite `index.html` con il contenuto della [pagina dimostrativa](intranet-openday.html). Verificate che la pagina si apra da entrambi i PC. Salvate con **File → Save As** come `01-Caso.pkt`, poi chiudete e riaprite il file prima della dimostrazione.
