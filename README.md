@@ -4,7 +4,7 @@
 
 **[Scaricate direttamente `01-Caso.pkt`](https://raw.githubusercontent.com/paisleypark3121/openday-cybersecurity/main/01-Caso.pkt).** Se siete nella pagina del file su GitHub, usate **Download raw file**. Salvando la pagina con **Salva con nome** del browser, scaricate una pagina HTML che Packet Tracer rifiuta. Se il file scaricato direttamente dà ancora errore, usate la [procedura di ricostruzione](#ricostruite-il-caso-01-in-packet-tracer).
 
-Per mostrare anche la connessione vera e propria, passate al [Caso 02 — Wi-Fi ospiti e rete via cavo](02-Wi-Fi-ospiti.md).
+Per mostrare anche la connessione vera e propria, usate il [Caso 02 — Wi-Fi ospiti e rete via cavo](02-Wi-Fi-ospiti.md). [Scaricate direttamente il progetto `02-Wi-Fi-ospiti.pkt`](https://raw.githubusercontent.com/paisleypark3121/openday-cybersecurity/main/02-Wi-Fi-ospiti.pkt).
 
 Durante l’open day, un visitatore segnala che dal PC degli ospiti si apre una pagina riservata al laboratorio. Gli studenti verificano la segnalazione, individuano dove applicare il filtro e inseriscono la regola dal vivo.
 

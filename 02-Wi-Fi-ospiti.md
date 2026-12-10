@@ -1,10 +1,12 @@
 # Caso 02 — Come ci si collega al Wi-Fi degli ospiti?
 
+**[Scaricate direttamente `02-Wi-Fi-ospiti.pkt`](https://raw.githubusercontent.com/paisleypark3121/openday-cybersecurity/main/02-Wi-Fi-ospiti.pkt).** Aprite il file in Packet Tracer in modalità **Realtime**. Il progetto contiene già i dispositivi, il Wi-Fi, il DHCP, il DNS e le due pagine web. Il filtro è il passaggio da fare dal vivo.
+
 ![Il portatile ospite si collega via Wi-Fi all’access point. Il PC del laboratorio è collegato via cavo. Il router controlla l’accesso alla pagina riservata.](02-schema-wifi-ospiti.png)
 
 ## Cosa mostrano gli studenti
 
-1. **Entrare nel Wi-Fi.** Sul portatile, aprite **Desktop → PC Wireless → Connect**. Selezionate `OPEN-DAY-OSPITI`, premete **Connect** e, quando richiesto, inserite `OpenDay-2026!`, la password fittizia del laboratorio. Aprite **Desktop → IP Configuration**, selezionate **DHCP** e verificate che arrivi un indirizzo `192.168.10.x`. Sul PC del laboratorio indicate il cavo Ethernet. [Esercizio Cisco sulla connessione Wi-Fi](https://www.netacad.com/authoring-resources/courses/ff9e491c-49be-4734-803e-a79e6e83dab1/8f653ec5-66c7-5ac7-80be-f6a3baaf4fb0/en-US/assets/13.1.10-packet-tracer---configure-a-wireless-network.pdf_en-US_dc358167-fdad-4b69-a8c5-ee3bd7ea5909.pdf)
+1. **Entrare nel Wi-Fi.** Sul portatile, aprite **Desktop → PC Wireless → Connect**. Mostrate `OPEN-DAY-OSPITI` nell’elenco delle reti. Se volete mostrare la connessione da zero e il portatile è già associato, disconnettetelo prima. Selezionate la rete, premete **Connect** e, quando richiesto, inserite `OpenDay-2026!`, la password fittizia del laboratorio. Aprite **Desktop → IP Configuration**, selezionate **DHCP** se necessario e verificate che arrivi un indirizzo `192.168.10.x`. Sul PC del laboratorio indicate il cavo Ethernet. [Esercizio Cisco sulla connessione Wi-Fi](https://www.netacad.com/authoring-resources/courses/ff9e491c-49be-4734-803e-a79e6e83dab1/8f653ec5-66c7-5ac7-80be-f6a3baaf4fb0/en-US/assets/13.1.10-packet-tracer---configure-a-wireless-network.pdf_en-US_dc358167-fdad-4b69-a8c5-ee3bd7ea5909.pdf)
 2. **Mostrare il problema.** Dal portatile aprite `http://openday.scuola.test/`, poi `http://laboratorio.scuola.test/`. Il DNS traduce i due nomi nei rispettivi indirizzi. Nel caso iniziale si apre anche **Area riservata del laboratorio**.
 3. **Applicare il filtro dal vivo.** Dal router applicate i comandi della sezione finale. Riprovate ad aprire le pagine e mostrate che il Wi-Fi degli ospiti funziona ancora.
 
@@ -16,7 +18,7 @@
 
 Battuta per introdurre il filtro. «La password permette all’ospite di entrare nel Wi-Fi. Ora decidiamo a quali pagine della scuola può arrivare.»
 
-## Preparare la simulazione in Packet Tracer
+## Ricostruire la simulazione in Packet Tracer
 
 Create una topologia nuova in **Logical**. Inserite un router **2911**, uno switch **2960**, un **AccessPoint-PT**, un **Laptop-PT**, un **PC-PT** e due **Server-PT**.
 
