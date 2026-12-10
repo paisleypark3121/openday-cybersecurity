@@ -1,26 +1,49 @@
-# Caso 02 — Come ci si collega al Wi-Fi degli ospiti?
+# Caso 02 — Wi-Fi ospiti e rete cablata
 
-**[Scaricate direttamente `02-Wi-Fi-ospiti.pkt`](https://raw.githubusercontent.com/paisleypark3121/openday-cybersecurity/main/02-Wi-Fi-ospiti.pkt).** Aprite il file in Packet Tracer in modalità **Realtime**. Il progetto contiene già i dispositivi, il Wi-Fi, il DHCP, il DNS e le due pagine web. Il filtro è il passaggio da fare dal vivo.
+[Scarica il progetto Packet Tracer](https://raw.githubusercontent.com/paisleypark3121/openday-cybersecurity/main/02-Wi-Fi-ospiti.pkt)
 
-![Il portatile ospite si collega via Wi-Fi all’access point. Il PC del laboratorio è collegato via cavo. Il router controlla l’accesso alla pagina riservata.](02-schema-wifi-ospiti.png)
+Il secondo scenario riprende il problema del Caso 01 in una rete con due tipi di collegamento. Il portatile usa il Wi-Fi degli ospiti e il PC Laboratorio usa Ethernet. Il portale dell’open day è accessibile agli ospiti. La pagina del laboratorio è riservata al personale.
 
-## Cosa mostrano gli studenti
+![Portatile Wi-Fi, PC cablato, portale pubblico e server interno](02-schema-wifi-ospiti.png)
 
-1. **Entrare nel Wi-Fi.** Sul portatile, aprite **Desktop → PC Wireless → Connect**. Mostrate `OPEN-DAY-OSPITI` nell’elenco delle reti. Se volete mostrare la connessione da zero e il portatile è già associato, disconnettetelo prima. Selezionate la rete, premete **Connect** e, quando richiesto, inserite `OpenDay-2026!`, la password fittizia del laboratorio. Aprite **Desktop → IP Configuration**, selezionate **DHCP** se necessario e verificate che arrivi un indirizzo `192.168.10.x`. Sul PC del laboratorio indicate il cavo Ethernet. [Esercizio Cisco sulla connessione Wi-Fi](https://www.netacad.com/authoring-resources/courses/ff9e491c-49be-4734-803e-a79e6e83dab1/8f653ec5-66c7-5ac7-80be-f6a3baaf4fb0/en-US/assets/13.1.10-packet-tracer---configure-a-wireless-network.pdf_en-US_dc358167-fdad-4b69-a8c5-ee3bd7ea5909.pdf)
-2. **Mostrare il problema.** Dal portatile aprite `http://openday.scuola.test/`, poi `http://laboratorio.scuola.test/`. Il DNS traduce i due nomi nei rispettivi indirizzi. Nel caso iniziale si apre anche **Area riservata del laboratorio**.
-3. **Applicare il filtro dal vivo.** Dal router applicate i comandi della sezione finale. Riprovate ad aprire le pagine e mostrate che il Wi-Fi degli ospiti funziona ancora.
+## Connessione al Wi-Fi
+
+L’access point trasmette il nome della rete, detto **SSID**, e inoltra allo switch le richieste del portatile. In **Desktop → PC Wireless → Connect**, selezionare `OPEN-DAY-OSPITI` e premere **Connect**. Se richiesta, la password WPA2 del laboratorio è `OpenDay-2026!`. Se il portatile è già associato, il nome della rete è visibile nelle informazioni sulla connessione. [Esercizio Cisco sulla connessione Wi-Fi](https://www.netacad.com/authoring-resources/courses/ff9e491c-49be-4734-803e-a79e6e83dab1/8f653ec5-66c7-5ac7-80be-f6a3baaf4fb0/en-US/assets/13.1.10-packet-tracer---configure-a-wireless-network.pdf_en-US_dc358167-fdad-4b69-a8c5-ee3bd7ea5909.pdf)
+
+Il router assegna via **DHCP** l’indirizzo IP, il gateway e l’indirizzo del server DNS. In **Desktop → IP Configuration**, il portatile deve avere un indirizzo `192.168.10.x`, gateway `192.168.10.1` e DNS `192.168.10.20`. Il PC Laboratorio dispone di un indirizzo statico e usa lo stesso DNS.
+
+## Risoluzione dei nomi e richiesta web
+
+Il **DNS**, attivo sul portale, traduce `openday.scuola.test` in `192.168.10.20` e `laboratorio.scuola.test` in `192.168.30.10`. Dal portatile, aprire **Desktop → Web Browser** e visitare `http://openday.scuola.test/` e `http://laboratorio.scuola.test/`. Nella configurazione iniziale si aprono entrambe le pagine.
+
+Portatile e portale condividono la stessa sottorete. Il server interno si trova in una sottorete diversa, quindi la richiesta per la pagina riservata attraversa il router. In **Simulation**, i filtri **DNS**, **TCP** e **HTTP** permettono di seguire la risoluzione del nome e la successiva richiesta web.
+
+## Filtro sul router
+
+Tornare in **Realtime**. Aprire la **CLI** di **R-OPENDAY** e digitare `enable` se il prompt termina con `>`. Dal prompt `R-OPENDAY#`, applicare la stessa lista del Caso 01:
+
+```text
+configure terminal
+ip access-list extended OSPITI-IN
+ deny ip any host 192.168.30.10
+ permit ip any any
+exit
+interface GigabitEthernet0/0
+ ip access-group OSPITI-IN in
+end
+```
+
+La lista blocca all’ingresso della rete ospiti il traffico diretto al server interno. Il portale pubblico e il DNS rimangono raggiungibili. Il PC Laboratorio accede al server attraverso un’altra porta del router.
 
 | Prova | Prima del filtro | Dopo il filtro |
 | --- | --- | --- |
-| Portatile ospite → `openday.scuola.test` | Si apre | Si apre |
-| Portatile ospite → `laboratorio.scuola.test` | Si apre | Il nome si risolve, la pagina è bloccata |
-| PC del laboratorio → `laboratorio.scuola.test` | Si apre | Si apre |
+| Portatile ospite → `openday.scuola.test` | La pagina si apre | La pagina si apre |
+| Portatile ospite → `laboratorio.scuola.test` | La pagina si apre | Il nome si risolve e la richiesta web viene bloccata |
+| PC Laboratorio → `laboratorio.scuola.test` | La pagina si apre | La pagina si apre |
 
-Battuta per introdurre il filtro. «La password permette all’ospite di entrare nel Wi-Fi. Ora decidiamo a quali pagine della scuola può arrivare.»
+## Topologia e configurazione di base
 
-## Ricostruire la simulazione in Packet Tracer
-
-Create una topologia nuova in **Logical**. Inserite un router **2911**, uno switch **2960**, un **AccessPoint-PT**, un **Laptop-PT**, un **PC-PT** e due **Server-PT**.
+Per ricreare la topologia partire da un progetto nuovo in **Logical**. Inserire un router **2911**, uno switch **2960**, un **AccessPoint-PT**, un **Laptop-PT**, un **PC-PT** e due **Server-PT**.
 
 | Partenza | Destinazione | Collegamento |
 | --- | --- | --- |
@@ -31,9 +54,9 @@ Create una topologia nuova in **Logical**. Inserite un router **2911**, uno swit
 | PC laboratorio `FastEthernet0` | Router `Gi0/1` | Ethernet |
 | Server interno `FastEthernet0` | Router `Gi0/2` | Ethernet |
 
-Per i collegamenti Ethernet potete usare **Automatically Choose Connection Type**. Sul portatile, in **Physical**, spegnete il dispositivo, sostituite il modulo Ethernet con **WPC300N** e riaccendetelo. Nell’access point, in **Config → Port 1**, lasciate la radio attiva e impostate SSID `OPEN-DAY-OSPITI`, **WPA2-PSK**, **AES** se selezionabile e la password `OpenDay-2026!`. [Cisco — Configurazione della sicurezza Wi-Fi](https://contenthub.netacad.com/legacy/I2IoT/2.0/en/course/files/5.1.2.6%20Packet%20Tracer%20-%20Configure%20Wireless%20Security.pdf)
+Per i collegamenti Ethernet usare **Automatically Choose Connection Type**. Sul portatile, in **Physical**, spegnere il dispositivo, sostituire il modulo Ethernet con **WPC300N** e riaccenderlo. Nell’access point, in **Config → Port 1**, lasciare la radio attiva e impostare SSID `OPEN-DAY-OSPITI`, **WPA2-PSK**, **AES** se selezionabile e la password `OpenDay-2026!`. [Cisco — Configurazione della sicurezza Wi-Fi](https://contenthub.netacad.com/legacy/I2IoT/2.0/en/course/files/5.1.2.6%20Packet%20Tracer%20-%20Configure%20Wireless%20Security.pdf)
 
-Configurate gli indirizzi in **Desktop → IP Configuration**. La maschera per gli indirizzi statici è `255.255.255.0`.
+Configurare gli indirizzi in **Desktop → IP Configuration**. La maschera per gli indirizzi statici è `255.255.255.0`.
 
 | Dispositivo | Indirizzo | Gateway | DNS |
 | --- | --- | --- | --- |
@@ -42,16 +65,16 @@ Configurate gli indirizzi in **Desktop → IP Configuration**. La maschera per g
 | PC laboratorio | `192.168.20.10` | `192.168.20.1` | `192.168.10.20` |
 | Server interno | `192.168.30.10` | `192.168.30.1` | — |
 
-Su entrambi i server aprite **Services → HTTP**, attivate **HTTP** e modificate `index.html`. Sul portale scrivete `<h1>Benvenuti all’open day</h1>`. Sul server interno scrivete `<h1>Area riservata del laboratorio</h1><p>Riservato al personale</p>`.
+Su entrambi i server aprire **Services → HTTP**, attivare **HTTP** e modificare `index.html`. Sul portale scrivere `<h1>Benvenuti all’open day</h1>`. Sul server interno scrivere `<h1>Area riservata del laboratorio</h1><p>Riservato al personale</p>`.
 
-Sul **Portale open day** aprite **Services → DNS** e impostate il servizio su **On**. Aggiungete ciascuna voce con **Type → A Record** e premete **Add**. Usate solo il nome nel campo **Name**. I nomi `.test` sono riservati alle prove. [Guida Cisco ai servizi del server](https://tutorials.ptnetacad.net/help/default/config_servers.htm) · [IANA — Dominio .test](https://www.iana.org/domains/root/db/test)
+Sul **Portale open day** aprite **Services → DNS** e impostare il servizio su **On**. Aggiungere ciascuna voce con **Type → A Record** e premere **Add**. Usare solo il nome nel campo **Name**. I nomi `.test` sono riservati alle prove. [Guida Cisco ai servizi del server](https://tutorials.ptnetacad.net/help/default/config_servers.htm) · [IANA — Dominio .test](https://www.iana.org/domains/root/db/test)
 
 | Name | Address |
 | --- | --- |
 | `openday.scuola.test` | `192.168.10.20` |
 | `laboratorio.scuola.test` | `192.168.30.10` |
 
-Nella CLI del router rispondete `no` se compare la configurazione iniziale. Dal prompt `Router>` inserite i comandi, una riga alla volta.
+Nella CLI del router rispondere `no` se compare la configurazione iniziale. Dal prompt `Router>` inserire i comandi, una riga alla volta.
 
 ```text
 enable
@@ -81,21 +104,4 @@ exit
 end
 ```
 
-Fate una prova generale con i risultati in tabella. Se avevate già collegato il portatile prima di aggiungere il DNS, rinnovate il DHCP e controllate che il campo **DNS Server** mostri `192.168.10.20`. Per mostrare la risoluzione dei nomi durante la demo, in modalità **Simulation** potete attivare il filtro **DNS** e seguire la richiesta al portale prima della richiesta web. Quando il caso iniziale funziona, salvate il progetto con **File → Save As** come `02-Wi-Fi-ospiti.pkt`, poi chiudetelo e riapritelo per verificare il salvataggio. Prima dell’open day lasciate il portatile da collegare e conservate il file iniziale privo del filtro.
-
-## Filtro da applicare dal vivo
-
-Dal prompt `R-OPENDAY#` inserite la regola sul traffico che entra dalla rete ospiti.
-
-```text
-configure terminal
-ip access-list extended OSPITI-IN
- deny ip any host 192.168.30.10
- permit ip any any
-exit
-interface GigabitEthernet0/0
- ip access-group OSPITI-IN in
-end
-```
-
-Dopo la dimostrazione, chiudete senza salvare e riaprite il caso iniziale per il gruppo successivo.
+Se il DNS è stato aggiunto dopo la connessione del portatile, rinnovare il DHCP e controllare il campo **DNS Server**. Salvare la topologia iniziale con **File → Save As** prima di applicare il filtro.
